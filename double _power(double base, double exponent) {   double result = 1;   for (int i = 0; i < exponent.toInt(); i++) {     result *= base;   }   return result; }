@@ -1,0 +1,355 @@
+
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const NaveLoanApp());
+}
+
+class NaveLoanApp extends StatelessWidget {
+  const NaveLoanApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Nave Loan',
+      theme: ThemeData(
+        colorSchemeSeed: const Color(0xFF087F70),
+        useMaterial3: true,
+      ),
+      home: const HomePage(),
+    );
+  }
+}
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  int selectedIndex = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF4F7F8),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF087F70),
+        foregroundColor: Colors.white,
+        title: const Text(
+          'Nave Loan',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        actions: [
+          IconButton(
+            onPressed: () {},
+            icon: const Icon(Icons.notifications_outlined),
+          ),
+        ],
+      ),
+      body: selectedIndex == 1
+          ? const CalculatorPage()
+          : selectedIndex == 2
+              ? const ProfilePage()
+              : const HomeContent(),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: selectedIndex,
+        onDestinationSelected: (index) {
+          setState(() => selectedIndex = index);
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.calculate_outlined),
+            label: 'Calculator',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            label: 'Profile',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class HomeContent extends StatelessWidget {
+  const HomeContent({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(18),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            color: const Color(0xFF087F70),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'WELCOME TO NAVE LOAN',
+                style: TextStyle(
+                  color: Colors.white70,
+                  fontSize: 13,
+                ),
+              ),
+              SizedBox(height: 14),
+              Text(
+                'Your Dreams,\nOur Support!',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 27,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              SizedBox(height: 12),
+              Text(
+                'Simple loan information at your fingertips.',
+                style: TextStyle(color: Colors.white),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 25),
+        const Text(
+          'Our Loan Services',
+          style: TextStyle(
+            fontSize: 21,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 15),
+        LoanCard(
+          icon: Icons.person,
+          title: 'Personal Loan',
+          subtitle: 'For your personal needs',
+          color: Colors.blue,
+        ),
+        LoanCard(
+          icon: Icons.business,
+          title: 'Business Loan',
+          subtitle: 'Grow your business',
+          color: Colors.orange,
+        ),
+        LoanCard(
+          icon: Icons.agriculture,
+          title: 'Agriculture Loan',
+          subtitle: 'Support for farmers',
+          color: Colors.green,
+        ),
+        LoanCard(
+          icon: Icons.school,
+          title: 'Education Loan',
+          subtitle: 'Support for your studies',
+          color: Colors.purple,
+        ),
+        const SizedBox(height: 20),
+        const Text(
+          'Why Choose Nave Loan?',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 12),
+        const ListTile(
+          leading: Icon(Icons.security, color: Colors.green),
+          title: Text('Secure Information'),
+        ),
+        const ListTile(
+          leading: Icon(Icons.support_agent, color: Colors.green),
+          title: Text('Customer Support'),
+        ),
+        const ListTile(
+          leading: Icon(Icons.calculate, color: Colors.green),
+          title: Text('Easy EMI Calculator'),
+        ),
+      ],
+    );
+  }
+}
+
+class LoanCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Color color;
+
+  const LoanCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      elevation: 1,
+      margin: const EdgeInsets.only(bottom: 12),
+      child: ListTile(
+        contentPadding: const EdgeInsets.all(12),
+        leading: CircleAvatar(
+          radius: 26,
+          backgroundColor: color.withAlpha(30),
+          child: Icon(icon, color: color),
+        ),
+        title: Text(
+          title,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        subtitle: Text(subtitle),
+        trailing: const Icon(Icons.arrow_forward_ios, size: 17),
+      ),
+    );
+  }
+}
+
+class CalculatorPage extends StatefulWidget {
+  const CalculatorPage({super.key});
+
+  @override
+  State<CalculatorPage> createState() => _CalculatorPageState();
+}
+
+class _CalculatorPageState extends State<CalculatorPage> {
+  final amountController = TextEditingController(text: '100000');
+  final rateController = TextEditingController(text: '12');
+  final monthsController = TextEditingController(text: '12');
+
+  double emi = 0;
+
+  void calculateEMI() {
+    final p = double.tryParse(amountController.text) ?? 0;
+    final annualRate = double.tryParse(rateController.text) ?? 0;
+    final n = double.tryParse(monthsController.text) ?? 0;
+
+    if (p <= 0 || annualRate < 0 || n <= 0) {
+      setState(() => emi = 0);
+      return;
+    }
+
+    final r = annualRate / 1200;
+
+    setState(() {
+      if (r == 0) {
+        emi = p / n;
+      } else {
+        final factor = (1 + r) * 1;
+        final power = _power(1 + r, n);
+        emi = p * r * power / (power - 1);
+      }
+    });
+  }
+
+  double _power(double base, double exponent) {
+    return base.pow(exponent);
+  }
+
+  @override
+  void dispose() {
+    amountController.dispose();
+    rateController.dispose();
+    monthsController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        const Text(
+          'EMI Calculator',
+          style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 20),
+        inputField('Loan Amount (₹)', amountController),
+        inputField('Annual Interest Rate (%)', rateController),
+        inputField('Duration (Months)', monthsController),
+        const SizedBox(height: 20),
+        FilledButton(
+          onPressed: calculateEMI,
+          child: const Text('Calculate EMI'),
+        ),
+        const SizedBox(height: 25),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(22),
+            child: Column(
+              children: [
+                const Text('Your Monthly EMI'),
+                const SizedBox(height: 12),
+                Text(
+                  '₹ ${emi.toStringAsFixed(2)}',
+                  style: const TextStyle(
+                    fontSize: 27,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF087F70),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget inputField(String label, TextEditingController controller) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: TextField(
+        controller: controller,
+        keyboardType: const TextInputType.numberWithOptions(
+          decimal: true,
+        ),
+        decoration: InputDecoration(
+          labelText: label,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class ProfilePage extends StatelessWidget {
+  const ProfilePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          CircleAvatar(
+            radius: 45,
+            child: Icon(Icons.person, size: 50),
+          ),
+          SizedBox(height: 15),
+          Text(
+            'Nave Loan Customer',
+            style: TextStyle(
+              fontSize: 21,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          Text('Welcome to Nave Loan'),
+        ],
+      ),
+    );
+  }
+}
